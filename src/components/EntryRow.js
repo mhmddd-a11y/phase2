@@ -21,7 +21,7 @@ function EntryRow({ entry, onDelete, onSave }) {
   return <div className={`entry-row entry-row-${entry.type}`}>
     <div className={`entry-icon ${entry.type}`} aria-hidden="true">{category.icon}</div>
     {editing ? <form className="entry-edit-form" onSubmit={saveEdit}>
-      <input aria-label="Entry title" required pattern=".*\\S.*" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
+      <input aria-label="Entry title" required pattern=".*\S.*" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
       <input aria-label="Entry notes" value={draft.detail} onChange={(event) => setDraft({ ...draft, detail: event.target.value })} />
       <div className="entry-actions entry-edit-actions">
         <button type="submit" className="entry-action" aria-label="Save entry">✓</button>

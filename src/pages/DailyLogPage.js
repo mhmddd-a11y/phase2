@@ -53,7 +53,7 @@ function DailyLogPage({ data, onAddEntry, addWater, onDeleteEntry, onUpdateEntry
               </button>)}
             </div>
           </div>
-          <label>Title<div className="input-with-icon"><div aria-hidden="true">✎</div><input required pattern=".*\\S.*" title="Enter a title with at least one non-space character." value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder={form.type === 'movement' ? 'e.g. Evening walk' : form.type === 'meal' ? 'e.g. Lunch' : form.type === 'water' ? 'e.g. Water break' : 'e.g. A quiet moment'} /></div></label>
+          <label>Title<div className="input-with-icon"><div aria-hidden="true">✎</div><input required pattern=".*\S.*" title="Enter a title with at least one non-space character." value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder={form.type === 'movement' ? 'e.g. Evening walk' : form.type === 'meal' ? 'e.g. Lunch' : form.type === 'water' ? 'e.g. Water break' : 'e.g. A quiet moment'} /></div></label>
           <label>Notes<div className="input-with-icon"><div aria-hidden="true">☰</div><input value={form.detail} onChange={(event) => setForm({ ...form, detail: event.target.value })} placeholder="A short description" /></div></label>
           <button className="button button-primary" type="submit"><div aria-hidden="true">✓</div>Save to today</button>
         </form>
