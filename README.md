@@ -1,87 +1,147 @@
-# HealthTrack
+# HealthTrack — CSCI426 Project Phase 2
 
-HealthTrack is a React wellness tracker for recording movement, meals, water, and mindfulness. Phase 2 adds a Node.js and Express backend, a MySQL database, account signup and login, CRUD operations for daily entries, and an admin dashboard.
+HealthTrack is a wellness tracking web application. Members can create an account, sign in, and keep a personal log of movement, meals, water, and mindfulness. Phase 2 adds an Express API, MySQL-compatible database storage, session-based authentication, role checks, and an administrator dashboard.
+
+**Course:** CSCI426 Advanced Web Programming  
+**Institution:** Lebanese International University, Department of Computer Science  
+**Term:** Fall 2026–2027
 
 ## Technologies
 
-- React and React Router
-- Axios for frontend API requests
-- Node.js and Express
-- MySQL through XAMPP and the `mysql2` package
+- React, React Router, and Axios for the frontend
+- Node.js and Express for the backend API
+- MySQL and the `mysql2` driver for relational data
 - `bcryptjs` for password hashing
+- `express-session` and HTTP-only cookies for login sessions
+- XAMPP for local MySQL development
+
+## Features
+
+- Sign up, log in, restore a session, and log out
+- Create, read, edit, and delete a member's own wellness entries
+- Track movement, meals, water, and mood/mindfulness
+- User and admin roles; admin dashboard shows account totals and recent activity
+- Server-side input checks and parameterized SQL queries
+- Related `users` and `entries` database tables
+
+## Screenshots
+
+These screenshots show the React interface. The daily log and admin dashboard contain sample preview data used for documentation; the numbers and entries shown are not live database records.
+
+### Login
+
+![HealthTrack login page](docs/screenshots/login.png)
+
+### Daily log
+
+![HealthTrack daily log](docs/screenshots/daily-log.png)
+
+### Admin dashboard
+
+![HealthTrack admin dashboard](docs/screenshots/dashboard.png)
 
 ## Database design
 
-The database has two related tables. Each `entries.user_id` points to a `users.id`; deleting a user deletes their entries.
+The SQL schema is in [`backend/database.sql`](backend/database.sql). It creates the `healthtrack` database and two related tables:
 
-- `users`: name, email, hashed password, and role (`user` or `admin`)
-- `entries`: owner, category, title, notes, water amount, and creation time
+- `users`: `id`, `name`, unique `email`, hashed `password`, and `role`
+- `entries`: `id`, `user_id`, `type`, `title`, `detail`, `water_ml`, and `created_at`
 
-## Run locally with XAMPP
+`entries.user_id` is a foreign key to `users.id`. Deleting a user cascades to that user's entries.
 
-1. Start **MySQL** in the XAMPP Control Panel.
-2. Open phpMyAdmin and import [`backend/database.sql`](backend/database.sql). The script creates the `healthtrack` database and its tables.
-3. Open a terminal in `backend` and run:
+## Run locally
 
-   ```bash
-   npm install
-   npm start
-   ```
+### Requirements
 
-   The API runs at `http://localhost:5000`. The example database connection uses XAMPP's default `root` user with an empty password, matching the supplied class example. Change `backend/src/config.js` if your local MySQL settings differ.
+- Node.js and npm
+- XAMPP with MySQL
 
-4. Open another terminal in the project root and run:
+### 1. Create the database
 
-   ```bash
-   npm install
-   npm start
-   ```
+Start MySQL from the XAMPP Control Panel. Open phpMyAdmin and import [`backend/database.sql`](backend/database.sql). The script creates the database and tables.
 
-   React runs at the address shown by the terminal, usually `http://localhost:3000`.
+### 2. Start the backend
 
-## Create an administrator
+From a terminal:
 
-Sign up in HealthTrack first. Then use phpMyAdmin's SQL tab to assign the admin role to that account, replacing the email below:
+```bash
+cd backend
+npm install
+npm start
+```
+
+The API listens on `http://localhost:5000`. The local database defaults in `backend/src/config.js` match a typical XAMPP setup (`root`, empty password, database `healthtrack`). Change those settings or provide the environment variables below if your MySQL setup differs.
+
+### 3. Start the frontend
+
+In a second terminal, from the repository root:
+
+```bash
+npm install
+npm start
+```
+
+React opens at `http://localhost:3000`. By default, it sends requests to `http://localhost:5000`. To use another API URL, create a root `.env.local` file with:
+
+```text
+REACT_APP_API_URL=http://localhost:5000
+```
+
+Restart the React development server after changing the environment file.
+
+## Create an admin account
+
+First sign up in HealthTrack. Then use phpMyAdmin's SQL tab to promote that account, replacing the email with the account's email:
 
 ```sql
 USE healthtrack;
 UPDATE users SET role = 'admin' WHERE email = 'admin@example.com';
 ```
 
-Log out and log back in. The Admin link then appears in the navigation. The backend checks the user's database role before returning dashboard data.
-
-## Run the backend on Railway
-
-The backend supports Railway's `PORT` variable and the MySQL connection variables `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, and `MYSQLDATABASE`.
-
-1. Add a MySQL database to the same Railway project as the backend service. Railway makes the MySQL variables available for service connections; the backend service must be in the same project/environment.
-2. Import `backend/database.sql` into the Railway MySQL database. This creates the `healthtrack` database and tables.
-3. In the backend service Variables tab, add `FRONTEND_URL` with the exact origin where React runs, for example `http://localhost:3000` while developing locally. Also add a long random `SESSION_SECRET`.
-4. In the frontend project, set `REACT_APP_API_URL` to the backend's public HTTPS URL, for example `https://your-service.up.railway.app`, then rebuild/restart React.
-5. In the backend service Settings, generate a public domain under Networking. Railway services do not get a public domain automatically.
-
-If Railway is hosting only the backend, React still runs separately. For local development, run React on your computer with `REACT_APP_API_URL` pointing to the Railway backend. Do not use the XAMPP database for the hosted backend: `localhost` on Railway refers to the backend container, so use Railway's MySQL service instead.
+Log out and sign back in. The Admin navigation item is shown for an account with the `admin` role. The API also checks the role before returning dashboard data.
 
 ## API routes
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| POST | `/signup` | Create a user account |
-| POST | `/login` | Log in |
-| GET | `/session` | Restore the current login session |
-| POST | `/logout` | End the current login session |
-| GET | `/entries` | Read the signed-in user's entries |
-| POST | `/entries` | Add an entry |
-| PUT | `/entries` | Edit an entry |
-| DELETE | `/entries/:id` | Delete an entry |
-| GET | `/admin/dashboard` | Read admin dashboard totals and recent entries |
+| `POST` | `/signup` | Create an account |
+| `POST` | `/login` | Start a login session |
+| `GET` | `/session` | Return the current session user |
+| `POST` | `/logout` | End the login session |
+| `GET` | `/entries` | Read the signed-in member's entries |
+| `POST` | `/entries` | Create an entry |
+| `PUT` | `/entries` | Update an owned entry |
+| `DELETE` | `/entries/:id` | Delete an owned entry |
+| `GET` | `/admin/dashboard` | Read admin totals and recent activity |
 
-Login state uses an HTTP-only session cookie. The admin dashboard route checks the account role on the server. The API returns an `error` string and, on successful reads, the requested data. SQL values use `?` placeholders.
+## Deployment configuration
 
-## Screenshots
+The backend reads these environment variables:
 
-Add screenshots of the login page, daily log, and admin dashboard here before submitting the project report. Suggested files: `screenshots/login.png`, `screenshots/daily-log.png`, and `screenshots/admin-dashboard.png`.
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Port supplied by the hosting service |
+| `FRONTEND_URL` | Exact frontend origin allowed by CORS |
+| `SESSION_SECRET` | Private session signing secret |
+| `MYSQLHOST` | Cloud database hostname |
+| `MYSQLPORT` | Cloud database port |
+| `MYSQLUSER` | Cloud database username |
+| `MYSQLPASSWORD` | Cloud database password |
+| `MYSQLDATABASE` | Database name, normally `healthtrack` |
+| `NODE_ENV` | Set to `production` for hosted sessions/cookies |
 
-## Project report and deployment
+Never put database credentials in React or commit them to Git. The hosted database must be reachable from the backend; XAMPP on a personal computer is only for local development. The current TiDB Cloud public endpoint requires TLS, which the current `backend/src/config.js` does not yet enable. Add TLS support before using that endpoint.
 
-The project can be hosted locally with XAMPP during development. For submission, publish the frontend and backend to the hosting services required by the course, then add their links and screenshots here. The Phase 2 PDF report should include the technology list, selected code excerpts, screenshots, conclusion, and future scope.
+### Current project links and status
+
+- Source repository: [mhmddd-a11y/phase2](https://github.com/mhmddd-a11y/phase2)
+- Frontend preview: [phase2-drab.vercel.app](https://phase2-drab.vercel.app/)
+- Backend endpoint: [Railway API](https://phase2-production-0e4ecc9a.up.railway.app/)
+- GitHub Pages: not serving at the expected project URL yet; configure and verify Pages before submission.
+- Cloud database: TiDB Cloud Starter instance created; schema import and backend connection still need to be completed and verified.
+
+The course asks for the frontend on GitHub Pages and the backend on Render or Railway. The current Vercel link is a preview and does not replace the GitHub Pages deliverable. The Railway backend URL responds, but the API's database-backed features are not ready until a cloud database is configured.
+
+## Project report
+
+The Phase 2 report is [`docs/CSCI426_Phase2_Report.pdf`](docs/CSCI426_Phase2_Report.pdf). It includes technologies, selected code excerpts, interface screenshots, conclusion, and future scope. Add group member names and verify deployment links before submitting.
