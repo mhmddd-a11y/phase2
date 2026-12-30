@@ -50,6 +50,18 @@ UPDATE users SET role = 'admin' WHERE email = 'admin@example.com';
 
 Log out and log back in. The Admin link then appears in the navigation. The backend checks the user's database role before returning dashboard data.
 
+## Run the backend on Railway
+
+The backend supports Railway's `PORT` variable and the MySQL connection variables `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, and `MYSQLDATABASE`.
+
+1. Add a MySQL database to the same Railway project as the backend service. Railway makes the MySQL variables available for service connections; the backend service must be in the same project/environment.
+2. Import `backend/database.sql` into the Railway MySQL database. This creates the `healthtrack` database and tables.
+3. In the backend service Variables tab, add `FRONTEND_URL` with the exact origin where React runs, for example `http://localhost:3000` while developing locally. Also add a long random `SESSION_SECRET`.
+4. In the frontend project, set `REACT_APP_API_URL` to the backend's public HTTPS URL, for example `https://your-service.up.railway.app`, then rebuild/restart React.
+5. In the backend service Settings, generate a public domain under Networking. Railway services do not get a public domain automatically.
+
+If Railway is hosting only the backend, React still runs separately. For local development, run React on your computer with `REACT_APP_API_URL` pointing to the Railway backend. Do not use the XAMPP database for the hosted backend: `localhost` on Railway refers to the backend container, so use Railway's MySQL service instead.
+
 ## API routes
 
 | Method | Route | Purpose |
