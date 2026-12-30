@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
 
-function AppLayout({ children, goTo }) {
+function AppLayout({ children, goTo, user, onLogout }) {
   return <div className="app-shell">
     <div className="sidebar">
       <Link className="brand" to="/" aria-label="HealthTrack home">
@@ -12,8 +12,8 @@ function AppLayout({ children, goTo }) {
           <div className="brand-tagline">Everyday wellness</div>
         </div>
       </Link>
-      <Navbar />
-      <div className="sidebar-bottom"><div className="profile"><div className="avatar">HT</div><div><strong>HealthTrack</strong><small>Wellness dashboard</small></div></div></div>
+      <Navbar isAdmin={user.role === 'admin'} />
+      <div className="account-actions"><span>{user.name} · {user.role}</span><button type="button" onClick={onLogout}>Log out</button></div>
     </div>
     <main className="main-area">
       <div className="page-content">{children}</div>

@@ -19,8 +19,9 @@ function DailyLogPage({ data, onAddEntry, addWater, onDeleteEntry, onUpdateEntry
     .filter((entry) => filter === 'all' || entry.type === filter)
     .sort((a, b) => sortOrder === 'newest' ? b.id - a.id : a.id - b.id);
 
-  const handleSubmit = (event) => {
-    const saved = onAddEntry(event, form);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const saved = await onAddEntry(form);
     if (saved) {
       setForm({ type: 'movement', title: '', detail: '' });
       setFormNotice("Your entry has been added to today's log.");

@@ -1,33 +1,75 @@
 # HealthTrack
 
-HealthTrack is a responsive React frontend for recording movement, meals, water, and mindfulness. It includes an overview dashboard, a visual daily log, feature and about pages, and a contact form.
+HealthTrack is a React wellness tracker for recording movement, meals, water, and mindfulness. Phase 2 adds a Node.js and Express backend, a MySQL database, account signup and login, CRUD operations for daily entries, and an admin dashboard.
 
-## Run the project
+## Technologies
 
-This project uses the React app setup already present in the repository.
+- React and React Router
+- Axios for frontend API requests
+- Node.js and Express
+- MySQL through XAMPP and the `mysql2` package
+- `bcryptjs` for password hashing
 
-1. Install the project packages with `npm install`.
-2. Start the app with `npm start`.
-3. Open the local address shown in the terminal.
+## Database design
 
-## Included React concepts
+The database has two related tables. Each `entries.user_id` points to a `users.id`; deleting a user deletes their entries.
 
-The app uses function components, JSX, props, `useState`, `useEffect`, event handlers, controlled forms, and array `map`, `filter`, and `sort`. The daily log is saved as JSON in browser `localStorage`.
+- `users`: name, email, hashed password, and role (`user` or `admin`)
+- `entries`: owner, category, title, notes, water amount, and creation time
 
-The implementation follows the topics in the supplied CSCI426 lecture slides. It is a frontend-only project: the contact form displays a local confirmation, and entries stay in the current browser.
+## Run locally with XAMPP
 
-## Pages
+1. Start **MySQL** in the XAMPP Control Panel.
+2. Open phpMyAdmin and import [`backend/database.sql`](backend/database.sql). The script creates the `healthtrack` database and its tables.
+3. Open a terminal in `backend` and run:
 
-- Overview: daily movement, water, meals, and recent activity.
-- Daily log: add movement, meals, water, or mindfulness entries; track water with glass buttons; and filter, sort, edit, or delete entries.
-- Features: a summary of the tracking tools.
-- About: the purpose and design principles of the project.
-- Contact: a frontend form with a local confirmation state.
+   ```bash
+   npm install
+   npm start
+   ```
 
-## Project structure
+   The API runs at `http://localhost:5000`. The example database connection uses XAMPP's default `root` user with an empty password, matching the supplied class example. Change `backend/src/config.js` if your local MySQL settings differ.
 
-- `src/App.js` contains shared app state and selects the current page.
-- `src/pages/` contains one component for each page.
-- `src/components/` contains reusable layout and UI components.
-- `src/App.css` contains the responsive interface styles.
-- `src/index.js` renders the app into the initial HTML document in `public`.
+4. Open another terminal in the project root and run:
+
+   ```bash
+   npm install
+   npm start
+   ```
+
+   React runs at the address shown by the terminal, usually `http://localhost:3000`.
+
+## Create an administrator
+
+Sign up in HealthTrack first. Then use phpMyAdmin's SQL tab to assign the admin role to that account, replacing the email below:
+
+```sql
+USE healthtrack;
+UPDATE users SET role = 'admin' WHERE email = 'admin@example.com';
+```
+
+Log out and log back in. The Admin link then appears in the navigation. The backend checks the user's database role before returning dashboard data.
+
+## API routes
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| POST | `/signup` | Create a user account |
+| POST | `/login` | Log in |
+| GET | `/session` | Restore the current login session |
+| POST | `/logout` | End the current login session |
+| GET | `/entries` | Read the signed-in user's entries |
+| POST | `/entries` | Add an entry |
+| PUT | `/entries` | Edit an entry |
+| DELETE | `/entries/:id` | Delete an entry |
+| GET | `/admin/dashboard` | Read admin dashboard totals and recent entries |
+
+Login state uses an HTTP-only session cookie. The admin dashboard route checks the account role on the server. The API returns an `error` string and, on successful reads, the requested data. SQL values use `?` placeholders.
+
+## Screenshots
+
+Add screenshots of the login page, daily log, and admin dashboard here before submitting the project report. Suggested files: `screenshots/login.png`, `screenshots/daily-log.png`, and `screenshots/admin-dashboard.png`.
+
+## Project report and deployment
+
+The project can be hosted locally with XAMPP during development. For submission, publish the frontend and backend to the hosting services required by the course, then add their links and screenshots here. The Phase 2 PDF report should include the technology list, selected code excerpts, screenshots, conclusion, and future scope.

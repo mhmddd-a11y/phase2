@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import './App.css';
 import AppLayout from './components/AppLayout';
@@ -7,129 +8,157 @@ import DailyLogPage from './pages/DailyLogPage';
 import FeaturesPage from './pages/FeaturesPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import AuthPage from './pages/AuthPage';
+import AdminPage from './pages/AdminPage';
 
-const STORAGE_KEY = 'healthtrack-data-v1';
-const WATER_GLASS_ML = 250;
-const initialData = {
-  water: 1250,
-  entries: [
-    { id: 1, type: 'movement', title: 'Morning walk', detail: 'A refreshing walk around the neighborhood' },
-    { id: 2, type: 'meal', title: 'Breakfast', detail: 'Oatmeal, banana and a cup of tea' },
-    { id: 3, type: 'water', title: 'Water break', detail: 'A glass of water', waterMl: WATER_GLASS_ML },
-  ],
-};
-
-function readSavedData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return initialData;
-
-  const data = JSON.parse(saved);
-  return {
-    ...data,
-    entries: data.entries.map((entry) => (
-      entry.type === 'water' && !entry.waterMl
-        ? { ...entry, waterMl: WATER_GLASS_ML }
-        : entry
-    )),
-  };
-}
-
-function getNextId(entries) {
-  let largestId = 0;
-  for (const entry of entries) {
-    if (entry.id > largestId) largestId = entry.id;
-  }
-  return largestId + 1;
-}
+const API_URL = 'http://localhost:5000';
+axios.defaults.withCredentials = true;
 
 function AppContent() {
-  const [data, setData] = useState(readSavedData);
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [data, setData] = useState({ entries: [] });
   const [notice, setNotice] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
+  const water = data.entries.reduce((total, entry) => total + Number(entry.waterMl || 0), 0);
+
+  const fetchEntries = async () => {
+    if (!user) return;
+    try {
+      const response = await axios.get(API_URL + '/entries');
+      if (response.data.error) {
+        setNotice(response.data.error);
+        return;
+      }
+      setData({ entries: response.data.entries });
+    }
+    catch (error) {
+      setNotice('Could not connect to the HealthTrack server. Start the backend and XAMPP first.');
+    }
+  };
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [data]);
+    const fetchSession = async () => {
+      try {
+        const response = await axios.get(API_URL + '/session');
+        if (!response.data.error) setUser(response.data.user);
+      }
+      catch (error) {
+        setUser(null);
+      }
+      setAuthLoading(false);
+    };
+    fetchSession();
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const loadEntries = async () => {
+      try {
+        const response = await axios.get(API_URL + '/entries');
+        if (response.data.error) setNotice(response.data.error);
+        else setData({ entries: response.data.entries });
+      }
+      catch (error) {
+        setNotice('Could not connect to the HealthTrack server. Start the backend and XAMPP first.');
+      }
+    };
+    loadEntries();
+  }, [user]);
 
   const goTo = (nextPage) => {
-    const paths = { home: '/', log: '/log', features: '/features', about: '/about', contact: '/contact' };
+    const paths = { home: '/', log: '/log', features: '/features', about: '/about', contact: '/contact', admin: '/admin' };
     navigate(paths[nextPage] || '/');
     setNotice('');
   };
 
-  const addEntry = (event, form) => {
-    event.preventDefault();
+  const saveEntry = async (form) => {
     const title = form.title.trim();
     if (!title) return false;
-    const defaultDetails = {
-      movement: 'Movement session',
-      meal: 'Daily meal',
-      water: `A glass of water · ${WATER_GLASS_ML} ml`,
-      mood: 'Mindfulness moment',
-    };
-    const waterMl = form.type === 'water' ? WATER_GLASS_ML : 0;
-    const entry = {
-      type: form.type,
-      title,
-      detail: form.detail.trim() || defaultDetails[form.type],
-      ...(waterMl ? { waterMl } : {}),
-      time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-    };
-    setData((current) => {
-      const nextEntry = { ...entry, id: getNextId(current.entries) };
-      return {
-        ...current,
-        water: current.water + waterMl,
-        entries: [nextEntry, ...current.entries],
-      };
-    });
-    setNotice(waterMl ? `${WATER_GLASS_ML} ml added to your water total.` : 'Your entry has been added to today’s log.');
-    return true;
+    const waterMl = form.type === 'water' ? 250 : 0;
+    try {
+      const response = await axios.post(API_URL + '/entries', {
+        type: form.type,
+        title,
+        detail: form.detail.trim(),
+        waterMl
+      });
+      if (response.data.error) {
+        setNotice(response.data.error);
+        return false;
+      }
+      await fetchEntries();
+      setNotice(waterMl ? '250 ml added to your water total.' : "Your entry has been added to today's log.");
+      return true;
+    }
+    catch (error) {
+      setNotice('Could not save this entry. Check the backend and database.');
+      return false;
+    }
   };
 
-  const addWater = () => {
-    setData((current) => {
-      const entry = {
-        id: getNextId(current.entries),
-        type: 'water', title: 'Water break', detail: 'A glass of water',
-        waterMl: WATER_GLASS_ML,
-        time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-      };
-      return { ...current, water: current.water + WATER_GLASS_ML, entries: [entry, ...current.entries] };
-    });
-    setNotice(`${WATER_GLASS_ML} ml added to your water total.`);
+  const addWater = async () => {
+    await saveEntry({ type: 'water', title: 'Water break', detail: 'A glass of water' });
   };
 
-  const deleteEntry = (entryId) => {
-    setData((current) => {
-      const deletedEntry = current.entries.find((entry) => entry.id === entryId);
-      const waterToRemove = deletedEntry ? deletedEntry.waterMl || 0 : 0;
-      return {
-        ...current,
-        water: Math.max(0, current.water - waterToRemove),
-        entries: current.entries.filter((entry) => entry.id !== entryId),
-      };
-    });
+  const deleteEntry = async (entryId) => {
+    try {
+      const response = await axios.delete(API_URL + '/entries/' + entryId);
+      if (response.data.error) {
+        setNotice(response.data.error);
+        return;
+      }
+      await fetchEntries();
+    }
+    catch (error) {
+      setNotice('Could not delete this entry.');
+    }
   };
 
-  const updateEntry = (entryId, changes) => {
-    setData((current) => ({
-      ...current,
-      entries: current.entries.map((entry) => entry.id === entryId ? { ...entry, ...changes } : entry),
-    }));
+  const updateEntry = async (entryId, changes) => {
+    try {
+      const response = await axios.put(API_URL + '/entries', {
+        entryId,
+        title: changes.title,
+        detail: changes.detail
+      });
+      if (response.data.error) {
+        setNotice(response.data.error);
+        return;
+      }
+      await fetchEntries();
+    }
+    catch (error) {
+      setNotice('Could not update this entry.');
+    }
   };
+
+  const signIn = (nextUser) => {
+    setUser(nextUser);
+    navigate('/');
+  };
+
+  const logout = () => {
+    axios.post(API_URL + '/logout').catch(() => {});
+    setUser(null);
+    setData({ entries: [] });
+    navigate('/');
+  };
+
+  if (authLoading) return <div className="auth-screen"><div className="auth-card">Loading HealthTrack…</div></div>;
+  if (!user) return <AuthPage apiUrl={API_URL} onSignIn={signIn} />;
 
   const currentPage = location.pathname === '/' ? 'home' : location.pathname.slice(1);
-
-  return <AppLayout goTo={goTo}>
-    {notice && currentPage !== 'log' && <div className="form-notice" role="status">✓ {notice}</div>}
+  return <AppLayout goTo={goTo} user={user} onLogout={logout}>
+    {notice && currentPage !== 'log' && <div className="form-notice" role="status">{notice}</div>}
     <Routes>
-      <Route path="/" element={<OverviewPage data={data} goTo={goTo} addWater={addWater} />} />
-      <Route path="/log" element={<DailyLogPage data={data} onAddEntry={addEntry} addWater={addWater} onDeleteEntry={deleteEntry} onUpdateEntry={updateEntry} notice={notice} />} />
+      <Route path="/" element={<OverviewPage data={{ ...data, water }} goTo={goTo} addWater={addWater} />} />
+      <Route path="/log" element={<DailyLogPage data={{ ...data, water }} onAddEntry={saveEntry} addWater={addWater} onDeleteEntry={deleteEntry} onUpdateEntry={updateEntry} notice={notice} />} />
       <Route path="/features" element={<FeaturesPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/admin" element={user.role === 'admin' ? <AdminPage apiUrl={API_URL} /> : <Navigate to="/" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </AppLayout>;
