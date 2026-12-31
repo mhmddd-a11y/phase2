@@ -140,10 +140,10 @@ Never put database credentials in React or commit them to Git. The hosted databa
 - Frontend preview: [phase2-drab.vercel.app](https://phase2-drab.vercel.app/)
 - Backend endpoint: [Railway API](https://phase2-production-cd88493e.up.railway.app/)
 - GitHub Pages frontend: [mhmddd-a11y.github.io/phase2](https://mhmddd-a11y.github.io/phase2/) is serving the frontend (HTTP 200 at the latest check).
-- Railway backend: `/health` and `/session` respond at the new public domain. Database-backed signup/login and CRUD still need the TiDB schema and credentials.
+- Railway backend: `/health` and `/session` respond at the new public domain (HTTP 200); the GitHub Pages CORS preflight also passes.
 - Cloud database: TiDB Cloud Starter instance created; schema import and backend connection still need to be completed and verified.
 
-The GitHub Pages frontend and Railway backend are publicly hosted. The GitHub Pages CORS preflight was failing at the last check; the backend source now explicitly allows the Pages origin. For TiDB, set `MYSQL_SSL=true` and enter the database credentials as Railway variables, then import the schema and verify signup, login, and CRUD. The current Vercel link is an additional preview.
+The GitHub Pages frontend and Railway backend are publicly hosted, and the Pages origin is allowed by backend CORS. The database-backed features still need TiDB credentials and schema import; then verify signup, login, and CRUD. The current Vercel link is an additional preview.
 
 ## Project report
 
