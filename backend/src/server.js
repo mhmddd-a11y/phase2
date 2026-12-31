@@ -57,7 +57,13 @@ const requireAdmin = (req, res, next) => {
 };
 
 app.get("/health", (req, res) => {
-    res.json({ status: "ok", service: "HealthTrack API" });
+    db.query("SELECT 1", (err) => {
+        if (err) {
+            res.status(503).json({ status: "error", service: "HealthTrack API", database: "unavailable" });
+            return;
+        }
+        res.json({ status: "ok", service: "HealthTrack API", database: "connected" });
+    });
 });
 
 app.get(

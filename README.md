@@ -104,7 +104,7 @@ Log out and sign back in. The Admin navigation item is shown for an account with
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `GET` | `/health` | Confirm that the backend process is serving requests |
+| `GET` | `/health` | Check backend and database connectivity |
 | `POST` | `/signup` | Create an account |
 | `POST` | `/login` | Start a login session |
 | `GET` | `/session` | Return the current session user |
@@ -143,7 +143,7 @@ Never put database credentials in React or commit them to Git. The hosted databa
 - Railway backend: `/health` and `/session` respond at the new public domain (HTTP 200); the GitHub Pages CORS preflight also passes.
 - Cloud database: TiDB Cloud Starter instance created; schema import and backend connection still need to be completed and verified.
 
-The GitHub Pages frontend and Railway backend are publicly hosted, and the Pages origin is allowed by backend CORS. The database-backed features still need TiDB credentials and schema import; then verify signup, login, and CRUD. The current Vercel link is an additional preview.
+The GitHub Pages frontend and Railway backend are publicly hosted, and the Pages origin is allowed by backend CORS. The `/health` endpoint checks both the API and the configured database connection. Verify signup, login, and CRUD from the Pages site. The current Vercel link is an additional preview.
 
 ## Project report
 
