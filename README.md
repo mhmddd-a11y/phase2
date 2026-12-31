@@ -137,11 +137,12 @@ Never put database credentials in React or commit them to Git. The hosted databa
 - Source repository: [mhmddd-a11y/phase2](https://github.com/mhmddd-a11y/phase2)
 - Frontend preview: [phase2-drab.vercel.app](https://phase2-drab.vercel.app/)
 - Backend endpoint: [Railway API](https://phase2-production-0e4ecc9a.up.railway.app/)
-- GitHub Pages: not serving at the expected project URL yet; configure and verify Pages before submission.
+- GitHub Pages frontend: [mhmddd-a11y.github.io/phase2](https://mhmddd-a11y.github.io/phase2/) is serving the frontend (HTTP 200 at the latest check).
+- Railway backend: the supplied `/session` endpoint currently returns HTTP 404, so the backend deployment is not working at that URL.
 - Cloud database: TiDB Cloud Starter instance created; schema import and backend connection still need to be completed and verified.
 
-The course asks for the frontend on GitHub Pages and the backend on Render or Railway. The current Vercel link is a preview and does not replace the GitHub Pages deliverable. The Railway backend URL responds, but the API's database-backed features are not ready until a cloud database is configured.
+The GitHub Pages frontend meets the frontend hosting target. The current Vercel link is an additional preview. The backend hosting target is not met until the Railway service responds at `/session` and connects to the cloud database. Set Railway's `FRONTEND_URL` to `https://mhmddd-a11y.github.io` (the origin only; omit `/phase2`) so browser requests from Pages are allowed. The backend also needs TLS support before it can connect to the TiDB public endpoint.
 
 ## Project report
 
-The Phase 2 report is [`docs/CSCI426_Phase2_Report.pdf`](docs/CSCI426_Phase2_Report.pdf). It includes technologies, selected code excerpts, interface screenshots, conclusion, and future scope. Add group member names and verify deployment links before submitting.
+The Phase 2 report is [`docs/CSCI426_Phase2_Report.pdf`](docs/CSCI426_Phase2_Report.pdf). It includes technologies, selected code excerpts, interface screenshots, conclusion, and future scope. Add group member names and a group contribution statement, then verify deployment links before submitting.
