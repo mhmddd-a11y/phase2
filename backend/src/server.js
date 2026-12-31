@@ -6,24 +6,7 @@ import db from "./config.js";
 
 const app = express();
 
-const allowedOrigins = new Set([
-    ...(process.env.FRONTEND_URL || "http://localhost:3000")
-        .split(",")
-        .map((origin) => origin.trim())
-        .filter(Boolean),
-    "https://mhmddd-a11y.github.io",
-]);
-
-app.use(cors({
-    origin: (origin, callback) => {
-        if (!origin || allowedOrigins.has(origin)) {
-            callback(null, true);
-            return;
-        }
-        callback(new Error("Origin is not allowed by CORS"));
-    },
-    credentials: true,
-}));
+app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:3000", credentials: true }));
 app.use(express.json());
 app.use(session({
     secret: process.env.SESSION_SECRET || "healthtrack-class-project-session",
