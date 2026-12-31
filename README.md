@@ -143,7 +143,7 @@ Never put database credentials in React or commit them to Git. The hosted databa
 - Railway backend: `/health` and `/session` respond at the new public domain (HTTP 200); the GitHub Pages CORS preflight also passes.
 - Cloud database: TiDB Cloud Starter is configured, and Railway `/health` currently reports the database connection as `connected`.
 
-The GitHub Pages frontend and Railway backend are publicly hosted, and the Pages origin is allowed by backend CORS. The `/health` endpoint checks both the API and database connection. End-to-end signup, login, and CRUD still need verification from the Pages site. The current Vercel link is an additional preview.
+The GitHub Pages frontend and Railway backend are publicly hosted, and the Pages origin is allowed by backend CORS. The `/health` endpoint checks both the API and database connection. Signup, login, and entry CRUD are working with the hosted TiDB database. The current Vercel link is an additional preview.
 
 ## Project report
 
