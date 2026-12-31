@@ -128,9 +128,10 @@ The backend reads these environment variables:
 | `MYSQLUSER` | Cloud database username |
 | `MYSQLPASSWORD` | Cloud database password |
 | `MYSQLDATABASE` | Database name, normally `healthtrack` |
+| `MYSQL_SSL` | Set to `true` when using a public TiDB Cloud endpoint |
 | `NODE_ENV` | Set to `production` for hosted sessions/cookies |
 
-Never put database credentials in React or commit them to Git. The hosted database must be reachable from the backend; XAMPP on a personal computer is only for local development. The current TiDB Cloud public endpoint requires TLS, which the current `backend/src/config.js` does not yet enable. Add TLS support before using that endpoint.
+Never put database credentials in React or commit them to Git. The hosted database must be reachable from the backend; XAMPP on a personal computer is only for local development. For a public TiDB Cloud endpoint, set `MYSQL_SSL=true`; the backend then enables TLS using Node.js trusted certificates. The backend exposes `/health` for a simple service availability check.
 
 ### Current project links and status
 
@@ -141,7 +142,7 @@ Never put database credentials in React or commit them to Git. The hosted databa
 - Railway backend: the supplied `/session` endpoint currently returns HTTP 404, so the backend deployment is not working at that URL.
 - Cloud database: TiDB Cloud Starter instance created; schema import and backend connection still need to be completed and verified.
 
-The GitHub Pages frontend meets the frontend hosting target. The current Vercel link is an additional preview. The backend hosting target is not met until the Railway service responds at `/session` and connects to the cloud database. Set Railway's `FRONTEND_URL` to `https://mhmddd-a11y.github.io` (the origin only; omit `/phase2`) so browser requests from Pages are allowed. The backend also needs TLS support before it can connect to the TiDB public endpoint.
+The GitHub Pages frontend meets the frontend hosting target. The current Vercel link is an additional preview. The backend hosting target is not met until the Railway service responds at `/session` and connects to the cloud database. Set Railway's `FRONTEND_URL` to `https://mhmddd-a11y.github.io` (the origin only; omit `/phase2`) so browser requests from Pages are allowed. For TiDB, set `MYSQL_SSL=true` and enter the database credentials as Railway variables.
 
 ## Project report
 

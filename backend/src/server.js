@@ -6,7 +6,25 @@ import db from "./config.js";
 
 const app = express();
 
-app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:3000", credentials: true }));
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+            return;
+        }
+        callback(new Error("Origin is not allowed by CORS"));
+    },
+    credentials: true,
+}));
 app.use(express.json());
 app.use(session({
     secret: process.env.SESSION_SECRET || "healthtrack-class-project-session",
@@ -34,6 +52,10 @@ const requireAdmin = (req, res, next) => {
     }
     next();
 };
+
+app.get("/health", (req, res) => {
+    res.json({ status: "ok", service: "HealthTrack API" });
+});
 
 app.get(
     "/session",
