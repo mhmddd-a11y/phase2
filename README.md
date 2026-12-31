@@ -104,6 +104,7 @@ Log out and sign back in. The Admin navigation item is shown for an account with
 
 | Method | Route | Purpose |
 | --- | --- | --- |
+| `GET` | `/health` | Confirm that the backend process is serving requests |
 | `POST` | `/signup` | Create an account |
 | `POST` | `/login` | Start a login session |
 | `GET` | `/session` | Return the current session user |
@@ -121,7 +122,7 @@ The backend reads these environment variables:
 | Variable | Purpose |
 | --- | --- |
 | `PORT` | Port supplied by the hosting service |
-| `FRONTEND_URL` | Exact frontend origin allowed by CORS |
+| `FRONTEND_URL` | One or more comma-separated frontend origins allowed by CORS |
 | `SESSION_SECRET` | Private session signing secret |
 | `MYSQLHOST` | Cloud database hostname |
 | `MYSQLPORT` | Cloud database port |
