@@ -32,15 +32,31 @@ HealthTrack is a wellness tracking web application. Members can create an accoun
 
 ## Screenshots
 
-These screenshots show the React interface. The daily log and admin dashboard contain sample preview data used for documentation; the numbers and entries shown are not live database records.
+These screenshots cover the application's login, Today overview, daily log, Features, About, Contact, and Admin dashboard pages. The overview, daily log, and admin dashboard use sample preview data for documentation; the displayed numbers and entries are not live database records.
 
 ### Login
 
 ![HealthTrack login page](docs/screenshots/login.png)
 
+### Today overview
+
+![HealthTrack Today overview](docs/screenshots/overview.png)
+
 ### Daily log
 
 ![HealthTrack daily log](docs/screenshots/daily-log.png)
+
+### Features
+
+![HealthTrack Features page](docs/screenshots/features.png)
+
+### About
+
+![HealthTrack About page](docs/screenshots/about.png)
+
+### Contact
+
+![HealthTrack Contact page](docs/screenshots/contact.png)
 
 ### Admin dashboard
 
