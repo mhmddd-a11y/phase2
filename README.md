@@ -24,6 +24,12 @@ HealthTrack is a wellness tracking web application. Members can create an accoun
 - Server-side input checks and parameterized SQL queries
 - Related `users` and `entries` database tables
 
+## Features, About, and Contact pages
+
+- **Features** introduces the wellness tools for movement, water, meals, and mindfulness.
+- **About** explains HealthTrack's purpose and its gentle, everyday wellness approach.
+- **Contact** asks for a name, reply email, and message. Submitting the form opens a prefilled draft addressed to `mhmdkanbar42@gmail.com` in the visitor's email app. The visitor reviews and sends the email from that app; the website does not send it automatically.
+
 ## Screenshots
 
 These screenshots show the React interface. The daily log and admin dashboard contain sample preview data used for documentation; the numbers and entries shown are not live database records.
