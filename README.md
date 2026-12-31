@@ -132,7 +132,7 @@ The backend reads these environment variables:
 | `MYSQL_SSL` | Set to `true` when using a public TiDB Cloud endpoint |
 | `NODE_ENV` | Set to `production` for hosted sessions/cookies |
 
-Never put database credentials in React or commit them to Git. The hosted database must be reachable from the backend; XAMPP on a personal computer is only for local development. For a public TiDB Cloud endpoint, set `MYSQL_SSL=true`; the backend then enables TLS using Node.js trusted certificates. The backend exposes `/health` for a simple service availability check.
+Never put database credentials in React or commit them to Git. The hosted database must be reachable from the backend; XAMPP on a personal computer is only for local development. For a public TiDB Cloud endpoint, set `MYSQL_SSL=true`; the backend then enables TLS using Node.js trusted certificates. The backend's `/health` route checks both API availability and database connectivity.
 
 ### Current project links and status
 
