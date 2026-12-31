@@ -165,7 +165,7 @@ function AppContent() {
 }
 
 function App() {
-  return <BrowserRouter><AppContent /></BrowserRouter>;
+  return <BrowserRouter basename={process.env.PUBLIC_URL || undefined}><AppContent /></BrowserRouter>;
 }
 
 export default App;

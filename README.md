@@ -138,12 +138,12 @@ Never put database credentials in React or commit them to Git. The hosted databa
 
 - Source repository: [mhmddd-a11y/phase2](https://github.com/mhmddd-a11y/phase2)
 - Frontend preview: [phase2-drab.vercel.app](https://phase2-drab.vercel.app/)
-- Backend endpoint: [Railway API](https://phase2-production-0e4ecc9a.up.railway.app/)
+- Backend endpoint: [Railway API](https://phase2-production-cd88493e.up.railway.app/)
 - GitHub Pages frontend: [mhmddd-a11y.github.io/phase2](https://mhmddd-a11y.github.io/phase2/) is serving the frontend (HTTP 200 at the latest check).
-- Railway backend: the supplied `/session` endpoint currently returns HTTP 404, so the backend deployment is not working at that URL.
+- Railway backend: `/health` and `/session` respond at the new public domain. Database-backed signup/login and CRUD still need the TiDB schema and credentials.
 - Cloud database: TiDB Cloud Starter instance created; schema import and backend connection still need to be completed and verified.
 
-The GitHub Pages frontend meets the frontend hosting target. The current Vercel link is an additional preview. The backend hosting target is not met until the Railway service responds at `/session` and connects to the cloud database. Set Railway's `FRONTEND_URL` to `https://mhmddd-a11y.github.io` (the origin only; omit `/phase2`) so browser requests from Pages are allowed. For TiDB, set `MYSQL_SSL=true` and enter the database credentials as Railway variables.
+The GitHub Pages frontend and Railway backend are publicly hosted. The GitHub Pages CORS preflight was failing at the last check; the backend source now explicitly allows the Pages origin. For TiDB, set `MYSQL_SSL=true` and enter the database credentials as Railway variables, then import the schema and verify signup, login, and CRUD. The current Vercel link is an additional preview.
 
 ## Project report
 

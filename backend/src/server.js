@@ -10,14 +10,17 @@ if (process.env.NODE_ENV === "production") {
     app.set("trust proxy", 1);
 }
 
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+const allowedOrigins = new Set([
+    "https://mhmddd-a11y.github.io",
+    ...(process.env.FRONTEND_URL || "http://localhost:3000")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+]);
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.has(origin)) {
             callback(null, true);
             return;
         }
